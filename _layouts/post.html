@@ -6,6 +6,14 @@ layout: default
   <p class="post-meta"><time datetime="{{ page.date | date: "%Y-%m-%d" }}">{{ page.date | date: "%B %-d, %Y" }}</time>{% if page.author %} · {{ page.author }}{% endif %}{% if page.meta %} · {{ page.meta }}{% endif %}</p>
   {%- assign original_url = page.original_url | default: page.link -%}
   {% if original_url %}<p class="post-meta">Originally published on <a target="_blank" rel="noopener" href="{{ original_url | escape }}">{{ page.original_publisher | default: original_url | escape }}</a>.</p>{% endif %}
+  {%- if page.image -%}
+  {%- if page.image contains "://" -%}
+    {%- assign post_image_src = page.image -%}
+  {%- else -%}
+    {%- assign post_image_src = page.image | prepend: site.baseurl -%}
+  {%- endif -%}
+  <figure class="post-image"><img src="{{ post_image_src | escape }}" alt="{{ page.image_alt | default: '' | escape }}"></figure>
+  {%- endif %}
   {{ content }}
   <p class="post-nav"><a href="{{ "/posts/" | prepend: site.baseurl }}">← All essays</a></p>
 </article>

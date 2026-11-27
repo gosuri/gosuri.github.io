@@ -99,6 +99,10 @@ export async function renderAgents({ root = ROOT, siteDir = join(root, '_site') 
   }
   add('/posts/', postsIndex(posts, site), 'posts-index');
 
+  // Book reviews are essays tagged `categories: books`; /books/ is their index.
+  const books = posts.filter(post => String(post.fm.categories ?? '').split(/\s+/).includes('books'));
+  add('/books/', postsIndex(books, site, { noun: 'book reviews' }), 'posts-index');
+
   for (const filename of ['about.md', 'citing.md']) {
     const path = join(root, filename);
     if (filename === 'citing.md' && !await exists(path)) continue;

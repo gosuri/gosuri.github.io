@@ -28,6 +28,12 @@
   {%- assign og_title = page.seo_title | default: page.title -%}
   {%- if page.collection == "predictions" -%}
     {%- assign og_image = abs_url | append: "card.png" -%}
+  {%- elsif page.layout == "post" and page.image -%}
+    {%- if page.image contains "://" -%}
+      {%- assign og_image = page.image -%}
+    {%- else -%}
+      {%- assign og_image = page.image | prepend: site.baseurl | prepend: site.url -%}
+    {%- endif -%}
   {%- elsif page.layout == "post" -%}
     {%- assign og_image = abs_url | append: "card.png" -%}
   {%- elsif page.theme_slug -%}

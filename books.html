@@ -1,0 +1,13 @@
+---
+layout: default
+title: Books
+description: Book reviews by Greg Osuri, with notes on what each book argues and where I disagree.
+---
+<h1 class="page-title">{{ page.title }}</h1>
+<p class="standfirst">Books I have read, with my notes on what they argue and where I disagree.</p>
+<ul class="post-list">
+  {%- assign reviews = site.categories.books | reverse %}
+  {%- for post in reviews %}
+  <li><time datetime="{{ post.date | date: "%Y-%m-%d" }}">{{ post.date | date: "%b %Y" }}</time> <a class="post-link" href="{{ post.url | prepend: site.baseurl }}">{{ post.title | escape }}</a></li>
+  {%- endfor %}
+</ul>

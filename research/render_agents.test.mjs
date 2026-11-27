@@ -53,11 +53,15 @@ async function fixture(t) {
     '---', 'layout: post', 'title: External essay',
     'link: https://example.org/essay/', '---', '',
   ].join('\n'));
+  await put(root, '_posts/2021-03-04-book-review.md', [
+    '---', 'layout: post', 'title: A book review', 'categories: books',
+    'permalink: /2021/03/04/book-review/', '---', 'Review body.', '',
+  ].join('\n'));
   await put(root, 'about.md', [
     '---', 'title: About', 'permalink: /about/', '---', 'Public biography.', '',
   ].join('\n'));
-  for (const path of ['/', '/posts/', '/about/', '/predictions/', '/predictions/recent/',
-    '/predictions/ai-agents/', itemPath, postPath]) {
+  for (const path of ['/', '/posts/', '/books/', '/about/', '/predictions/', '/predictions/recent/',
+    '/predictions/ai-agents/', itemPath, postPath, '/2021/03/04/book-review/']) {
     await put(siteDir, `${path.slice(1)}index.html`, built);
   }
   await put(siteDir, `${itemPath.slice(1)}card.png`, 'existing card');
@@ -71,9 +75,9 @@ async function fixture(t) {
 test('writes each published page twin, scoped indexes and live inventory', async t => {
   const opts = await fixture(t);
   const result = await renderAgents(opts);
-  assert.equal(result.twins, 8);
+  assert.equal(result.twins, 10);
   assert.equal(result.predictions, 1);
-  assert.equal(result.posts, 1);
+  assert.equal(result.posts, 2);
   const read = path => readFile(join(opts.siteDir, path), 'utf8');
   const leaf = await read(`${itemPath.slice(1)}index.md`);
   assert.ok(leaf.includes(sourceUrl));
@@ -81,11 +85,15 @@ test('writes each published page twin, scoped indexes and live inventory', async
   assert.ok(leaf.includes(`https://www.gregosuri.com${itemPath}`));
   assert.ok(leaf.includes('Quote — verbatim'));
   assert.ok(leaf.includes('Context — site annotation, not spoken'));
-  for (const path of ['index.md', 'posts/index.md', 'about/index.md',
+  for (const path of ['index.md', 'posts/index.md', 'books/index.md', 'about/index.md',
     'predictions/index.md', 'predictions/recent/index.md', 'predictions/ai-agents/index.md',
     `${postPath.slice(1)}index.md`]) {
     assert.ok((await read(path)).trim(), path);
   }
+  const books = await read('books/index.md');
+  assert.ok(books.startsWith('# 1 book reviews'));
+  assert.ok(books.includes('A book review'));
+  assert.ok(!books.includes('External essay'));
   const index = await read('predictions/ai-agents/index.md');
   assert.ok(index.includes('2022-11-03-machines-rya4'));
   assert.ok(!index.includes('Editorial annotation.'));
@@ -97,6 +105,7 @@ test('writes each published page twin, scoped indexes and live inventory', async
   assert.ok(inventory.includes('/predictions/index.md'));
   assert.ok(inventory.includes('/predictions/recent/index.md'));
   assert.ok(inventory.includes('/posts/index.md'));
+  assert.ok(inventory.includes('/books/index.md'));
   assert.ok(!inventory.includes('DO_NOT_EXPORT'));
   await assert.rejects(access(join(opts.siteDir, 'transcripts/index.md')));
   await assert.rejects(access(join(opts.siteDir, 'docs/index.md')));
@@ -147,7 +156,7 @@ test('authored citing page is included as soon as it exists', async t => {
   const opts = await fixture(t);
   await put(opts.root, 'citing.md', '---\ntitle: Citing\npermalink: /citing/\n---\nQuote verbatim.\n');
   await put(opts.siteDir, 'citing/index.html', built);
-  assert.equal((await renderAgents(opts)).twins, 9);
+  assert.equal((await renderAgents(opts)).twins, 11);
   const twin = await readFile(join(opts.siteDir, 'citing/index.md'), 'utf8');
   assert.ok(twin.includes('Quote verbatim.'));
 });
@@ -157,7 +166,7 @@ test('preserves built pagination pages as route-specific homepage twins', async 
   await put(opts.siteDir, 'page2/index.html', '<main class="page-content"><p>Page two writing.</p></main>');
   await put(opts.siteDir, 'page10/index.html', '<main class="page-content"><p>Page ten writing.</p></main>');
   const result = await renderAgents(opts);
-  assert.equal(result.twins, 10);
+  assert.equal(result.twins, 12);
   const page2 = await readFile(join(opts.siteDir, 'page2/index.md'), 'utf8');
   const page10 = await readFile(join(opts.siteDir, 'page10/index.md'), 'utf8');
   assert.ok(page2.includes('Page two writing.'));

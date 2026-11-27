@@ -61,6 +61,8 @@ for (const name of (await readdir(POSTS)).sort()) {
   if (!name.endsWith('.md') && !name.endsWith('.markdown')) continue;
   const fm = parseFrontMatter(await readFile(join(POSTS, name), 'utf8'));
   if (!fm) continue;
+  // Posts with a custom `image` front matter key advertise that file instead.
+  if (fm.image) continue;
   const url = postPermalink(name, fm);
   if (!url) { console.warn(`skipped post (cannot derive permalink): ${name}`); continue; }
   await shoot(postCard({

@@ -97,8 +97,8 @@ export function recentPredictionIndex(items, site, limit = 50) {
   return finish(lines);
 }
 
-export function postsIndex(posts, site) {
-  const lines = [`# ${posts.length} essays`, '',
+export function postsIndex(posts, site, { noun = 'essays' } = {}) {
+  const lines = [`# ${posts.length} ${noun}`, '',
     'Entries link to local markdown twins; republished essays identify their original source.', ''];
   const sorted = [...posts].sort((a, b) => compare(b.date, a.date) || compare(a.permalink, b.permalink));
   for (const post of sorted) {

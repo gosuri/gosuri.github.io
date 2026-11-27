@@ -132,6 +132,11 @@ test('postsIndex is newest-first and points external essays to a nonempty local 
   assert.ok(md.includes('[External](https://www.gregosuri.com/2020/01/01/external/index.md) — Original: https://example.com/essay/'));
 });
 
+test('postsIndex names the collection when given a noun', () => {
+  const md = postsIndex([{ fm: { title: 'Review' }, body: 'Body', date: '2026-11-27', permalink: '/2026/11/27/review/' }], site, { noun: 'book reviews' });
+  assert.ok(md.startsWith('# 1 book reviews'));
+});
+
 test('postTwin gives external-only essays an explicit pointer, date and canonical URL', () => {
   const md = postTwin({ fm: { title: 'External essay', link: 'https://example.com/essay/' }, body: '\n', date: '2020-01-02', permalink: '/2020/01/02/external/' }, site);
   assert.ok(md.includes('- **Date:** 2020-01-02'));
